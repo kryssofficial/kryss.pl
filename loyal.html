@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KryssTECH Loyalty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    :root{--bg:#0b111b;--panel:#121c2a;--panel2:#182537;--line:#26364b;--text:#edf4ff;--muted:#91a3ba;--blue:#69a9ff;--green:#51d49a;--red:#ff7777}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -10%,#1b3555 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+    .wrap{max-width:1100px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0 25px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:17px}.logo{width:40px;height:40px;border-radius:12px;background:#1b2b41;display:grid;place-items:center;color:var(--blue);font-size:21px}
+    h1{font-size:clamp(29px,5vw,43px);line-height:1.1;margin:12px 0}h2{font-size:21px;margin:0 0 14px}h3{margin:0 0 8px}
+    .muted,.sub{color:var(--muted)}.sub{max-width:650px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:18px 0}
+    .card{background:linear-gradient(145deg,var(--panel),#101925);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 34px #0002}
+    .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+    .stat{font-size:35px;font-weight:850;letter-spacing:-1px}.small{font-size:13px;color:var(--muted)}
+    .pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#1c3149;color:#9cc8ff;font-size:12px;font-weight:700}
+    input,button{font:inherit}input{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#0d1622;color:var(--text);outline:none}
+    input:focus{border-color:var(--blue)}label{display:block;font-size:13px;color:#b9c8da;margin:12px 0 6px}
+    button{border:0;border-radius:11px;padding:11px 16px;background:var(--blue);color:#07111d;font-weight:800;cursor:pointer}
+    button.secondary{background:#26384e;color:var(--text)}button.danger{background:#532b35;color:#ffd9df}button:disabled{opacity:.45;cursor:not-allowed}
+    .full{width:100%}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+    .notice{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#152235;margin:12px 0}.notice.ok{border-color:#27634c}.notice.err{border-color:#75414a}
+    .hidden{display:none!important}.qr{width:190px;height:190px;object-fit:contain;background:white;padding:8px;border-radius:12px}
+    .center{text-align:center}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);text-transform:uppercase}
+    .reward{display:flex;justify-content:space-between;gap:12px;align-items:center}.actions{display:flex;gap:8px;flex-wrap:wrap}
+    #reader{max-width:420px;width:100%;overflow:hidden;border-radius:12px;margin:12px 0}footer{text-align:center;padding:35px 0;color:var(--muted);font-size:12px}
+    @media(max-width:720px){.wrap{padding:15px}.s8,.s6,.s4{grid-column:span 12}.stat{font-size:30px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">K</div><div>KryssTECH <span class="muted">Loyalty</span></div></div>
+    <div class="row">
+      <span id="who" class="small"></span>
+      <button id="logoutBtn" class="secondary hidden">Wyloguj</button>
+    </div>
+  </header>
+
+  <div id="message" class="notice hidden"></div>
+
+  <section id="landing" class="grid">
+    <div class="s8 card"><span class="pill">PROGRAM LOJALNOŚCIOWY</span><h1>Każdy zakup<br>zbliża Cię do nagrody.</h1>
+      <p class="sub">Zbieraj punkty za zakupy i usługi KryssTECH. Pokaż swój kod QR przy płatności, a punkty trafią na Twoje konto.</p>
+      <div class="actions"><button id="showRegister">Dołącz za darmo</button><button id="showLogin" class="secondary">Mam już konto</button></div>
+    </div>
+    <div class="s4 card"><div class="small">PRZELICZNIK</div><div class="stat">1 zł = 1 pkt</div><p class="muted">Punkty nalicza obsługa po zeskanowaniu Twojego kodu QR.</p></div>
+    <div class="s4 card"><h3>01 · Załóż konto</h3><p class="muted">Otrzymasz własny, unikalny kod QR.</p></div>
+    <div class="s4 card"><h3>02 · Pokaż QR</h3><p class="muted">Obsługa skanuje kod przy zakupie.</p></div>
+    <div class="s4 card"><h3>03 · Odbierz nagrody</h3><p class="muted">Wymieniaj punkty na rabaty i usługi.</p></div>
+  </section>
+
+  <section id="auth" class="grid hidden">
+    <div class="s6 card">
+      <div class="row between"><h2 id="authTitle">Rejestracja</h2><button id="backHome" class="secondary">Wróć</button></div>
+      <form id="authForm">
+        <div id="nameField"><label>Imię i nazwisko</label><input id="name" maxlength="100" autocomplete="name"></div>
+        <label>E-mail</label><input id="email" type="email" required autocomplete="email">
+        <label>Hasło (minimum 8 znaków)</label><input id="password" type="password" minlength="8" required autocomplete="current-password">
+        <div style="height:12px"></div><button id="authSubmit" class="full">Utwórz konto</button>
+      </form>
+      <p class="small">Logowanie i konta obsługuje Firebase Authentication.</p>
+    </div>
+  </section>
+
+  <section id="customer" class="hidden">
+    <div class="row between"><div><span class="pill">PANEL KLIENTA</span><h1 id="hello">Cześć!</h1><p class="sub">Twoje punkty, kod QR i nagrody.</p></div></div>
+    <div class="grid">
+      <div class="s8 card"><div class="small">TWOJE SALDO</div><div id="points" class="stat">0 pkt</div><p class="muted">1 zł wydane = 1 punkt.</p></div>
+      <div class="s4 card center"><img id="customerQr" class="qr" alt="Twój kod QR"><p id="qrCode" class="small"></p><p class="small">Pokaż kod obsłudze przy zakupie.</p></div>
+      <div class="s12"><h2>Dostępne nagrody</h2><div id="rewards" class="grid"></div></div>
+      <div class="s6 card"><h2>Historia punktów</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Opis</th><th>Punkty</th></tr></thead><tbody id="history"></tbody></table></div></div>
+      <div class="s6 card"><h2>Moje zgłoszenia nagród</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Nagroda</th><th>Status</th></tr></thead><tbody id="myRedemptions"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section id="admin" class="hidden">
+    <span class="pill">ADMINISTRACJA</span><h1>Panel KryssTECH</h1><p class="sub">Skanuj QR, naliczaj punkty i obsługuj wymiany nagród.</p>
+    <div class="grid">
+      <div class="s4 card"><div class="small">KLIENCI</div><div id="customerCount" class="stat">0</div></div>
+      <div class="s4 card"><div class="small">PUNKTY NA KONTACH</div><div id="pointsTotal" class="stat">0</div></div>
+      <div class="s4 card"><div class="small">NAGRODY</div><div id="rewardCount" class="stat">0</div></div>
+      <div class="s6 card">
+        <h2>Dodaj punkty · skaner QR</h2><p class="small">Skanuj kod klienta lub wpisz go ręcznie. 1 zł = 1 punkt.</p>
+        <div id="reader"></div><button id="startScan" class="secondary">Uruchom skaner aparatu</button>
+        <form id="earnForm"><label>Kod klienta</label><input id="scanCode" placeholder="KT:..." required>
+          <label>Kwota zakupu (zł)</label><input id="amount" type="number" min="1" step="0.01" required>
+          <label>Opis</label><input id="purchaseNote" placeholder="Np. czyszczenie komputera">
+          <div style="height:12px"></div><button class="full">Zatwierdź zakup i nalicz punkty</button>
+        </form>
+      </div>
+      <div class="s6 card"><h2>Dodaj nagrodę</h2><form id="rewardForm">
+        <label>Nazwa</label><input id="rewardName" required><label>Opis</label><input id="rewardDescription">
+        <label>Koszt w punktach</label><input id="rewardCost" type="number" min="1" step="1" required>
+        <div style="height:12px"></div><button class="full">Dodaj nagrodę</button></form></div>
+      <div class="s12 card"><h2>Klienci</h2><div class="tablewrap"><table><thead><tr><th>Klient</th><th>E-mail</th><th>Saldo</th><th>QR UID</th></tr></thead><tbody id="customersTable"></tbody></table></div></div>
+      <div class="s12 card"><h2>Wnioski o nagrody</h2><div class="tablewrap"><table><thead><tr><th>Klient</th><th>Nagroda</th><th>Koszt</th><th>Status</th><th>Akcja</th></tr></thead><tbody id="redemptionsTable"></tbody></table></div></div>
+    </div>
+  </section>
+  <footer>KryssTECH Loyalty · Firebase Authentication + Cloud Firestore</footer>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, getDocs, query, where, orderBy, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  // Wklej tutaj konfigurację z Firebase Console -> Project settings -> Your apps -> Web app.
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCB1pmBnBthNvjVg73Ir1lsWGvSLmiDS4I",
+    authDomain: "krysstechloyality.firebaseapp.com",
+    projectId: "krysstechloyality",
+    storageBucket: "krysstechloyality.firebasestorage.app",
+    messagingSenderId: "843736200311",
+    appId: "1:843736200311:web:33a4148462a4e373bc0272"
+  };
+
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const $ = id => document.getElementById(id);
+  let currentUser = null, currentProfile = null, authMode = "register", qrScanner = null;
+
+  function message(text, type="ok") {
+    $("message").textContent = text; $("message").className = "notice " + type;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function show(id) {
+    ["landing","auth","customer","admin"].forEach(x => $(x).classList.toggle("hidden",x!==id));
+  }
+  function safe(v="") { return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function dateText(ts) {
+    if (!ts) return "—";
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleString("pl-PL");
+  }
+  function qrImage(value) {
+    return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="+encodeURIComponent(value);
+  }
+  function openAuth(mode) {
+    authMode=mode; show("auth");
+    $("authTitle").textContent=mode==="register"?"Rejestracja":"Logowanie";
+    $("authSubmit").textContent=mode==="register"?"Utwórz konto":"Zaloguj się";
+    $("nameField").classList.toggle("hidden",mode!=="register");
+    $("name").required=mode==="register";
+    $("password").autocomplete=mode==="register"?"new-password":"current-password";
+  }
+  $("showRegister").onclick=()=>openAuth("register");
+  $("showLogin").onclick=()=>openAuth("login");
+  $("backHome").onclick=()=>show("landing");
+  $("logoutBtn").onclick=async()=>{if(qrScanner){try{await qrScanner.stop()}catch{}}await signOut(auth);};
+
+  $("authForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try {
+      const email=$("email").value.trim().toLowerCase(), password=$("password").value;
+      if(authMode==="register"){
+        const name=$("name").value.trim();
+        const cred=await createUserWithEmailAndPassword(auth,email,password);
+        await setDoc(doc(db,"users",cred.user.uid),{
+          name,email,points:0,role:"customer",qrToken:"KT:"+cred.user.uid,createdAt:serverTimestamp()
+        });
+        message("Konto utworzone. Witamy w KryssTECH Loyalty!");
+      } else {
+        await signInWithEmailAndPassword(auth,email,password);
+        message("Zalogowano pomyślnie.");
+      }
+    } catch(err) { message(err.message || "Wystąpił błąd logowania.","err"); }
+  });
+
+  onAuthStateChanged(auth,async user=>{
+    currentUser=user; $("logoutBtn").classList.toggle("hidden",!user);
+    $("who").textContent=user?user.email:"";
+    if(!user){currentProfile=null;show("landing");return;}
+    try {
+      const snap=await getDoc(doc(db,"users",user.uid));
+      if(!snap.exists()){message("Brak profilu klienta. Skontaktuj się z administratorem.","err");show("landing");return;}
+      currentProfile={id:user.uid,...snap.data()};
+      if(currentProfile.role==="admin"){show("admin");await loadAdmin();}
+      else {show("customer");await loadCustomer();}
+    } catch(err){message(err.message,"err");show("landing");}
+  });
+
+  async function loadCustomer(){
+    const p=currentProfile;
+    $("hello").textContent="Cześć, "+p.name+"!";
+    $("points").textContent=(p.points||0).toLocaleString("pl-PL")+" pkt";
+    $("qrCode").textContent=p.qrToken;
+    $("customerQr").src=qrImage(p.qrToken);
+    const [rewardsSnap,txSnap,redSnap]=await Promise.all([
+      getDocs(query(collection(db,"rewards"),where("active","==",true))),
+      getDocs(query(collection(db,"transactions"),where("customerId","==",currentUser.uid))),
+      getDocs(query(collection(db,"redemptionRequests"),where("customerId","==",currentUser.uid)))
+    ]);
+    const rewards=rewardsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.cost-b.cost);
+    $("rewards").innerHTML=rewards.map(r=>`<div class="s4 card"><h3>${safe(r.name)}</h3><p class="small">${safe(r.description||"")}</p><div class="row between"><b>${r.cost} pkt</b><button class="secondary redeemBtn" data-id="${r.id}" ${p.points<r.cost?"disabled":""}>Poproś o wymianę</button></div></div>`).join("")||'<div class="s12 muted">Brak aktywnych nagród.</div>';
+    document.querySelectorAll(".redeemBtn").forEach(b=>b.onclick=()=>requestReward(b.dataset.id));
+    const tx=txSnap.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    $("history").innerHTML=tx.map(t=>`<tr><td>${dateText(t.createdAt)}</td><td>${safe(t.note||t.kind||"")}</td><td>${t.points>0?"+":""}${t.points} pkt</td></tr>`).join("")||'<tr><td colspan="3" class="muted">Brak transakcji.</td></tr>';
+    const reds=redSnap.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    $("myRedemptions").innerHTML=reds.map(r=>`<tr><td>${dateText(r.createdAt)}</td><td>${safe(r.rewardName)}</td><td>${safe(r.status)}</td></tr>`).join("")||'<tr><td colspan="3" class="muted">Brak zgłoszeń.</td></tr>';
+  }
+
+  async function requestReward(rewardId){
+    try{
+      const rewardSnap=await getDoc(doc(db,"rewards",rewardId));
+      if(!rewardSnap.exists()||!rewardSnap.data().active)throw new Error("Nagroda jest niedostępna.");
+      const r=rewardSnap.data();
+      await addDoc(collection(db,"redemptionRequests"),{
+        customerId:currentUser.uid,customerName:currentProfile.name,rewardId,rewardName:r.name,
+        cost:r.cost,status:"Oczekuje na zatwierdzenie",createdAt:serverTimestamp()
+      });
+      message("Wysłano prośbę o wymianę. Punkty zostaną odjęte po zatwierdzeniu przez obsługę.");
+      await loadCustomer();
+    }catch(err){message(err.message,"err");}
+  }
+
+  async function loadAdmin(){
+    const [usersSnap,rewardsSnap,redsSnap]=await Promise.all([
+      getDocs(collection(db,"users")),getDocs(collection(db,"rewards")),getDocs(collection(db,"redemptionRequests"))
+    ]);
+    const users=usersSnap.docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.role!=="admin");
+    const rewards=rewardsSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const reds=redsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    $("customerCount").textContent=users.length;
+    $("pointsTotal").textContent=users.reduce((n,u)=>n+(u.points||0),0).toLocaleString("pl-PL");
+    $("rewardCount").textContent=rewards.length;
+    $("customersTable").innerHTML=users.map(u=>`<tr><td>${safe(u.name)}</td><td>${safe(u.email)}</td><td>${u.points||0} pkt</td><td>${safe(u.qrToken)}</td></tr>`).join("")||'<tr><td colspan="4">Brak klientów.</td></tr>';
+    $("redemptionsTable").innerHTML=reds.map(r=>`<tr><td>${safe(r.customerName)}</td><td>${safe(r.rewardName)}</td><td>${r.cost} pkt</td><td>${safe(r.status)}</td><td>${r.status==="Oczekuje na zatwierdzenie"?`<button class="approveBtn" data-id="${r.id}">Zatwierdź i odejmij punkty</button>`:"—"}</td></tr>`).join("")||'<tr><td colspan="5">Brak zgłoszeń.</td></tr>';
+    document.querySelectorAll(".approveBtn").forEach(b=>b.onclick=()=>approveRedemption(b.dataset.id));
+  }
+
+  $("earnForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const token=$("scanCode").value.trim(), amount=Number($("amount").value);
+      if(!token||!Number.isFinite(amount)||amount<1)throw new Error("Zakup musi wynosić co najmniej 1 zł.");
+      const uid=token.startsWith("KT:")?token.slice(3):"";
+      if(!uid)throw new Error("Niepoprawny kod QR klienta.");
+      const points=Math.floor(amount);
+      const userRef=doc(db,"users",uid);
+      await runTransaction(db,async t=>{
+        const snap=await t.get(userRef);
+        if(!snap.exists()||snap.data().qrToken!==token||snap.data().role==="admin")throw new Error("Nie znaleziono klienta.");
+        t.update(userRef,{points:(snap.data().points||0)+points});
+        const txRef=doc(collection(db,"transactions"));
+        t.set(txRef,{customerId:uid,points,amount,kind:"zakup",note:$("purchaseNote").value.trim()||"Zakup",createdAt:serverTimestamp()});
+      });
+      message(`Dodano ${points} pkt klientowi.`);
+      $("earnForm").reset();await loadAdmin();
+    }catch(err){message(err.message||"Nie udało się naliczyć punktów.","err");}
+  });
+
+  $("rewardForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const name=$("rewardName").value.trim(),description=$("rewardDescription").value.trim(),cost=Number($("rewardCost").value);
+      if(!name||!Number.isInteger(cost)||cost<1)throw new Error("Sprawdź nazwę i koszt nagrody.");
+      await addDoc(collection(db,"rewards"),{name,description,cost,active:true,createdAt:serverTimestamp()});
+      $("rewardForm").reset();message("Dodano nagrodę.");await loadAdmin();
+    }catch(err){message(err.message,"err");}
+  });
+
+  async function approveRedemption(id){
+    try{
+      const reqRef=doc(db,"redemptionRequests",id);
+      await runTransaction(db,async t=>{
+        const reqSnap=await t.get(reqRef);
+        if(!reqSnap.exists()||reqSnap.data().status!=="Oczekuje na zatwierdzenie")throw new Error("To zgłoszenie zostało już obsłużone.");
+        const r=reqSnap.data(), userRef=doc(db,"users",r.customerId), userSnap=await t.get(userRef);
+        if(!userSnap.exists()||(userSnap.data().points||0)<r.cost)throw new Error("Klient nie ma wystarczającej liczby punktów.");
+        t.update(userRef,{points:userSnap.data().points-r.cost});
+        t.update(reqRef,{status:"Zatwierdzona",approvedAt:serverTimestamp()});
+        const txRef=doc(collection(db,"transactions"));
+        t.set(txRef,{customerId:r.customerId,points:-r.cost,kind:"wymiana",note:"Wymiana: "+r.rewardName,createdAt:serverTimestamp()});
+      });
+      message("Zatwierdzono wymianę i odjęto punkty.");await loadAdmin();
+    }catch(err){message(err.message,"err");}
+  }
+
+  $("startScan").onclick=async()=>{
+    try{
+      if(!window.Html5Qrcode)throw new Error("Nie udało się załadować biblioteki skanera.");
+      if(!qrScanner)qrScanner=new Html5Qrcode("reader");
+      await qrScanner.start({facingMode:"environment"},{fps:10,qrbox:220},async text=>{
+        $("scanCode").value=text;
+        await qrScanner.stop();
+        message("Zeskanowano kod klienta. Wpisz kwotę zakupu.");
+      },()=>{});
+    }catch(err){message("Nie można uruchomić aparatu. Użyj HTTPS i zezwól na dostęp do kamery. "+err.message,"err");}
+  };
+</script>
+</body>
+</html>
